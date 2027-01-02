@@ -6,6 +6,7 @@ import type { Move, RockerGame } from './rockerState';
 import {
   arc,
   clamp,
+  heightsOf,
   layWorld,
   mix,
   onBend,
@@ -23,6 +24,19 @@ const CATCH_UP = 0.24;
 /** Over the highest and under the lowest platform in the picture (steps): he and a name, the amplifier. */
 const HEAD = 128;
 const FOOT = 68;
+/** A stomp box reaches so much deeper. */
+const DEEPER = 75;
+/** Shorter chords are over before he is on his knees (s as heard). */
+const SLIDE = 0.3;
+
+/** In time the camera keeps so much of the music in front of him in the picture (s as heard). */
+const SIGHT = 1.5;
+/** Nearer than that the world would not fit, further away he could hardly be seen. */
+const NEAREST = 0.72;
+const FURTHEST = 2;
+/** Heights count this long before and after him (s), so that the picture does not breathe with each leap. */
+const PAST = 0.2;
+const SOON = 1;
 
 /** What the picture may add to the moves. */
 export type Effects = {
@@ -55,8 +69,10 @@ export function createActor(game: RockerGame, effects: Effects, { still }: { sti
     runs: false,
     teeters: false,
     flies: false,
-    /** Over a monster, waiting for the bend. */
+    /** Over a monster, waiting for the bend, or on a slide. */
     floats: false,
+    /** On his knees over a chord. */
+    slides: false,
   };
   let motion: ((time: number) => void) | null = null;
   let hover: (Point & { at: number; height: number }) | null = null;
@@ -161,6 +177,14 @@ export function createActor(game: RockerGame, effects: Effects, { still }: { sti
     };
   };
 
+  const slidesAt = (x: number) =>
+    platforms.some(
+      (one) =>
+        one.chord &&
+        x >= one.x &&
+        x <= one.x + one.w &&
+        (!game.running || game.notes[one.note].duration / game.speed >= SLIDE),
+    );
   /** In time he is always where the solo is: over the gap with the beat, and down when the note is due. */
   function roll(passed: number, x: number) {
     const { at, phase } = game,
@@ -198,7 +222,7 @@ export function createActor(game: RockerGame, effects: Effects, { still }: { sti
     hero.runs = spot.kind === 'ground';
     hero.teeters = false;
     hero.flies = spot.kind !== 'ground';
-    hero.floats = spot.kind === 'bend';
+    hero.floats = spot.kind === 'bend' || spot.kind === 'slide';
   }
   /** 1 right after a mistake, then less: he sways. */
   let trip = 0;
@@ -216,7 +240,13 @@ export function createActor(game: RockerGame, effects: Effects, { still }: { sti
     if (hero.x >= goal.x - 0.5 || !own) return;
     const pace = (track.xAt(own.time + 0.1) - track.xAt(own.time)) * 10;
     const spot = track.at(Math.min(goal.x, hero.x + pace * passed));
-    Object.assign(hero, { x: spot.x, y: spot.y, runs: spot.kind === 'ground', flies: spot.kind === 'air' });
+    Object.assign(hero, {
+      x: spot.x,
+      y: spot.y,
+      runs: spot.kind === 'ground',
+      flies: spot.kind !== 'ground',
+      floats: spot.kind === 'slide',
+    });
   }
   function float(time: number, passed: number) {
     const note = game.notes[game.at],
@@ -281,35 +311,60 @@ export function createActor(game: RockerGame, effects: Effects, { still }: { sti
   /**
    * Where the camera looks (`y`, steps) and how much further away than usual it is (`zoom`), so that
    * he and the next platforms are in the picture before he jumps. `high`: what the picture shows, and
-   * `front`: of that in front of him.
+   * `front`: of that in front of him, `over`: of that kept free at the top for the board.
    */
   const aim = { y: hero.y, zoom: 1 };
   let aimed = false;
-  function look(passed: number, high: number, front: number) {
+  function look(passed: number, high: number, front: number, over = 0) {
     const { seen, head } = actor,
       party = actor.party > 0;
     const next = party ? [] : coming(head);
     let low = seen.y,
       top = seen.y;
-    for (const { y } of next) {
-      low = Math.max(low, y);
-      top = Math.min(top, y);
+    for (const one of next) {
+      low = Math.max(low, ...heightsOf(one).map((y) => y + (one.chord ? DEEPER : 0)));
+      top = Math.min(top, ...heightsOf(one));
     }
     // The next one has to fit in whole, those after it as far as that does not make all too small.
     const way = next.reduce((far, { x }, i) => (!i || x - seen.x < step * 4 ? x - seen.x : far), 0) + 60;
     const pace = head === null ? 0 : paceAt(game.playhead(last * 1000) ?? 0);
-    const zoom = Math.max(
-      1,
-      (low - top + HEAD + FOOT) / high,
-      party ? 0 : Math.min(1.7, Math.max(way, pace * 1.1) / front),
-    );
-    const y = (low + FOOT + top - HEAD) / 2;
+    const even = game.options.follow && !party ? paceOn(head) : 0;
+    // Near there is no room to spare; with the board no name stands over his head.
+    const above = even && over ? HEAD - 24 : HEAD,
+      below = even ? FOOT - 12 : FOOT;
+    const tall = (range: number) => (range + above + below) / (high - over);
+    const zoom = even
+      ? Math.max(
+          Math.min(FURTHEST, Math.max(NEAREST, (even * SIGHT) / front)),
+          tall(low - top),
+          tall(rangeAt(seen.x - even * PAST, seen.x + even * SOON)),
+        )
+      : Math.max(1, tall(low - top), party ? 0 : Math.min(1.7, Math.max(way, pace * 1.1) / front));
+    const y = (low + below + top - above - over * zoom) / 2;
     if (!aimed) Object.assign(aim, { y, zoom });
     aimed = true;
     // Out in time, and in again slowly: to and fro would only disturb.
-    aim.zoom += (zoom - aim.zoom) * Math.min(1, passed * (zoom > aim.zoom ? 4 : 0.7));
+    aim.zoom +=
+      (zoom - aim.zoom) * Math.min(1, passed * (zoom > aim.zoom ? (even ? 2.5 : 4) : even ? 0.4 : 0.7));
     aim.y += (y - aim.y) * Math.min(1, passed * 3.5);
     return aim;
+  }
+  /** Steps a second in the set tempo, evenly over the next seconds; 0 at one's own pace. */
+  function paceOn(head: number | null) {
+    if (game.options.mode !== 'beat') return 0;
+    const from = (head === null ? null : game.playhead(last * 1000)) ?? game.notes[game.at]?.time ?? 0;
+    return ((track.xAt(from + 2) - track.xAt(from)) / 2) * game.speed;
+  }
+  /** From the lowest to the highest platform on a stretch of the way. */
+  function rangeAt(from: number, to: number) {
+    let low = -Infinity,
+      top = Infinity;
+    for (const one of platforms) {
+      if (one.note < 0 || one.x + one.w < from || one.x > to) continue;
+      low = Math.max(low, ...heightsOf(one).map((y) => y + (one.chord ? DEEPER : 0)));
+      top = Math.min(top, ...heightsOf(one));
+    }
+    return Math.max(0, low - top);
   }
   const paceAt = (time: number) => (track.xAt(time + 0.1) - track.xAt(time)) * 10 * game.speed;
   /** Everything as it is at `time` (s); returns the seconds since the last time. */
@@ -335,6 +390,8 @@ export function createActor(game: RockerGame, effects: Effects, { still }: { sti
       if (x !== null) light = track.at(x);
       else actor.rolled = 0;
     }
+    hero.slides = !hero.flies && game.phase !== 'fall' && !actor.party && slidesAt(hero.x);
+    if (hero.slides) hero.runs = false;
     trip = Math.max(0, trip - passed * 1.9);
     if (!motion) hero.turn = still ? 0 : Math.sin((1 - trip) * 15) * 0.42 * trip;
     actor.shake = Math.max(0, actor.shake - passed * 3);

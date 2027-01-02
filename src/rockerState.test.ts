@@ -68,6 +68,8 @@ const options: RockerOptions = {
   back: 'piece',
   tempo: 100,
   land: 'change',
+  board: true,
+  follow: true,
 };
 function start(change: Partial<RockerOptions> = {}, piece = 0) {
   const sound: EarSound = {
@@ -532,4 +534,9 @@ describe('going on after a mistake', () => {
     pass(1500);
     expect(other.message.text).toBe('Piece 1 done!');
   });
+});
+
+it('marks damped strokes the way tablature does', () => {
+  const game = { notes: [{ ...notes[0], palm: true }, notes[1]] } as unknown as RockerGame;
+  expect([0, 1].map((i) => RockerGame.prototype.markOf.call(game, i))).toEqual(['P.M.', '']);
 });

@@ -1,6 +1,6 @@
 # Proberaum23 – Handbuch
 
-Version 0.9.16 · Stand 1. Januar 2027
+Version 0.9.17 · Stand 2. Januar 2027
 
 **Üben. Proben. Zusammenspielen.** Proberaum23 ist das Studio für die ganze Band, für drei
 Situationen:
@@ -56,7 +56,7 @@ herunterladen / prüfen** (etwa 450 MB), danach Proberaum23 neu starten.
 
 ### Linux
 
-- **DEB** (Ubuntu 24.04): `sudo apt install ./Proberaum23-0.9.16-Linux-x64-Light.deb`. apt richtet
+- **DEB** (Ubuntu 24.04): `sudo apt install ./Proberaum23-0.9.17-Linux-x64-Light.deb`. apt richtet
   die nötigen Systempakete mit ein.
 - **AppImage**: `chmod +x Proberaum23*.AppImage` und starten. Ohne FUSE 2 mit
   `--appimage-extract-and-run`.
@@ -531,14 +531,6 @@ das Instrument und die Darstellung:
 - **Tab**, **Noten** oder **Beides**,
 - **Takte**: die Akkorde Takt für Takt, groß, mit dem gesungenen Text klein darüber
   (2, 4 oder 8 Takte pro Zeile; am Handy 2). Ein Tipp auf einen Takt spielt ab dort.
-- **3D**: die Notenbahn. Blöcke laufen auf einem Griffbrett auf dich zu und treffen vorne auf die
-  Saiten. Jede Saite hat ihre Farbe (von tief nach hoch: Rot, Gelb, Blau, Orange, Grün, Violett),
-  der Block zeigt den Bund, die helle Bahn die Lage der Greifhand. Slides (`/`), Bendings (`↑`),
-  Vibrato (`~`), Hammer-on (`H`), Pull-off (`P`), Palm Mute (`PM`) und tote Töne (`×`) kommen aus der
-  Guitar-Pro-Datei; bei MIDI und Analysen gibt es nur Bund und Länge. **Tiefe Saite oben** und
-  **Linkshändig** drehen die Ansicht, **Abstand** (− / +) zieht die Blöcke auseinander: mehr Platz,
-  dafür weniger Vorschau. Die Balken oben zeigen, wie viel in jedem Takt zu spielen ist;
-  ein Tipp springt dorthin.
 
 Dazu Größe von Noten und Text und die **Songtextzeile** ein- oder ausblenden. Ein Tipp auf die
 Noten blendet die Wiedergabe (Songanfang, ±5 s, Play, Loop) und rechts das Panel Üben & Mix (**P**) für zwei
@@ -567,12 +559,44 @@ stellst du sie beim Vorbereiten unter **Soloabschnitte → Tonart** um. Formen u
 die übliche Gitarrenstimmung, auch tiefer gestimmt oder mit Drop D, nicht für offene Stimmungen.
 Am quer gehaltenen Handy steht das Griffbrett anstelle der Noten.
 
-### Solo nach Gehör
+### Games
 
-Der Knopf **Nach Gehör** (Ohr-Symbol) über den Noten macht aus einem Solo eine Übung. Du lernst es
-Stück für Stück, ohne Noten zu lesen. Er erscheint, wenn Soloabschnitte markiert sind oder deine Spur
-einzelne Töne spielt. Oben wählst du zwischen zwei Spielen: **Gitarrenflug** (hier beschrieben) und
-**Hüpfspiel**. Beide nehmen dasselbe Solo.
+**Games** (neben **Noten im Vollbild**, am Handy im Menü **Vollbild**) sammelt drei Spiele, mit denen du
+einen Loop oder ein Solo übst:
+
+- **Notenbahn:** Die Noten laufen auf einem Griffbrett auf dich zu, du spielst zur Aufnahme mit.
+- **Gitarrenflug:** Du lernst die Stelle Stück für Stück nach Gehör und steuerst ein Raumschiff.
+- **Hüpfspiel:** Jeder richtige Ton ist ein Sprung des Rockers.
+
+Oben wechselst du das Spiel, die Stelle bleibt dieselbe. Daneben steht, was du gerade spielst; ein Tipp
+öffnet die Liste mit deinen Loops und den Soloabschnitten. Am PC liegen sie außerdem als Streifen über
+der Länge des Songs, ein Klick genügt.
+
+- Ist beim Üben ein Loop an, geht es mit ihm los, auch mit A–B ohne Speichern. Sonst beginnt das Spiel mit
+  dem ersten Solo. Was du hier wählst, gilt danach auch beim Üben.
+- Den **ganzen Song** gibt es vorerst nur in der Notenbahn.
+- Für Loops im Gitarrenflug und im Hüpfspiel müssen die Noten mit der Aufnahme abgeglichen sein.
+- Ein Loop kann auch ein Riff mit Akkorden sein. Gespielt wird deine Spur; hat sie dort Pause und
+  spielt die Solospur, dann diese. Was sitzt, merkt sich Proberaum23 auf diesem Gerät für jeden Loop
+  und jedes Solo. Verschiebst du den Loop, fängt er neu an.
+- Die Notenbahn läuft im Tempo der Übungsansicht, die beiden anderen haben ihr eigenes.
+
+**Üben** (der Pfeil) oder **Esc** führt zurück.
+
+### Notenbahn
+
+Blöcke laufen auf einem Griffbrett auf dich zu und treffen vorne auf die Saiten. Jede Saite hat ihre
+Farbe (von tief nach hoch: Rot, Gelb, Blau, Orange, Grün, Violett), der Block zeigt den Bund, die helle
+Bahn die Lage der Greifhand. Slides (`/`), Bendings (`↑`), Vibrato (`~`), Hammer-on (`H`), Pull-off (`P`),
+Palm Mute (`PM`) und tote Töne (`×`) kommen aus der Guitar-Pro-Datei; bei MIDI und Analysen gibt es nur
+Bund und Länge. Ein Tipp ins Bild blendet Wiedergabe und Einstellungen ein: **Tiefe Saite oben** und
+**Linkshändig** drehen die Ansicht, **Abstand** (− / +) zieht die Blöcke auseinander: mehr Platz, dafür
+weniger Vorschau. Die Balken oben zeigen, wie viel in jedem Takt zu spielen ist; ein Tipp springt dorthin.
+
+### Gitarrenflug
+
+Der Gitarrenflug macht aus einem Solo oder Loop eine Übung. Du lernst die Stelle Stück für Stück,
+ohne Noten zu lesen.
 
 1. **Finden:** Hör dir das Stück an und such die Töne, ohne Zeitdruck. Die Kästchen oben stehen wie
    Stufen: je höher der Ton, desto höher das Kästchen. Unten steht die Lage mit
@@ -587,7 +611,7 @@ einzelne Töne spielt. Oben wählst du zwischen zwei Spielen: **Gitarrenflug** (
    Zwei saubere Durchgänge machen es schneller, zwei verpatzte langsamer, aber
    nie langsamer als dein Anfangstempo. Ging etwas daneben,
    steht der Grund da, z. B. „Note 3: 180 ms zu spät“.
-3. **Zusammen:** Sitzen zwei Stücke, spielst du sie am Stück, und so weiter bis zum ganzen Solo. Die
+3. **Zusammen:** Sitzen zwei Stücke, spielst du sie am Stück, und so weiter bis zum ganzen Solo oder Loop. Die
    Reihe oben zeigt, was sitzt; ein Tipp springt dorthin. Proberaum23 merkt sich den Stand auf
    diesem Gerät.
 
@@ -620,8 +644,12 @@ treten. Im Spiel spielt er nur das Stück vor, auch wenn er sonst ein Preset ums
 Spiele bleibt alles, wie es war. Andere MIDI-Tasten ändern im Spiel nur den Gitarrensound.
 
 **Bereich wählen:** Mit **Stück … bis …** übst du mehrere Stücke am Stück, z. B. 2 bis 4. **Ganzes
-Solo** nimmt alle. Der Bereich läuft im Takt und wiederholt sich, bis er sitzt oder du etwas anderes
+Solo** (beim Loop **Ganzer Loop**) nimmt alle. Der Bereich läuft im Takt und wiederholt sich, bis er sitzt oder du etwas anderes
 wählst. Ein einzelnes Stück suchst du wie gewohnt erst nach Gehör.
+
+**Klingende Saiten und Akkorde:** Zerlegte Akkorde darfst du klingen lassen (Let Ring). Das Spiel
+hört, welcher Ton mit jedem Anschlag dazukommt. Powerchords und volle Akkorde prüft es im Ganzen: Ein
+anderer Akkord zählt nicht, eine fehlende Saite oder Oktave fällt nicht immer auf.
 
 **Doppelgriffe:** Klingen zwei Saiten zusammen, stehen zwei Kästchen, zwei Röhren und zwei Punkte
 übereinander. Auf dem Griffbrett tippst du beide nacheinander an, die Reihenfolge ist egal. Mit der
@@ -645,6 +673,10 @@ das Level. Auf langsamen Geräten vereinfacht sich die Grafik von selbst.
   ist, löst sich auf. Nach dem Stoppen siehst du, welche Noten gefehlt haben. Deine Lautstärke
   wächst als Landschaft mit. Ging der Durchgang daneben, verschluckt ein schwarzes Loch das Schiff und
   spuckt es am Anfang des Stücks wieder aus.
+
+Über dem Schiff schwebt eine runde Tafel mit der nächsten Note, in der Farbe ihrer Saite. Bei
+Doppelgriffen stehen die Töne übereinander. Beim Finden steht dort ein Fragezeichen, solange der Ton geheim ist.
+Abschalten kannst du sie in den Einstellungen unter **Nächste Note über dem Schiff**.
 
 In **2D** liegen Tonhöhe und Lautstärke genau über dem Soll. Jeder erkannte Anschlag bekommt seinen
 Abstand in Millisekunden (+ heißt zu spät) oder den falschen Ton. Es zählt nur der Anfang einer Note.
@@ -691,8 +723,7 @@ tippe zwischen zwei Noten, um eine Grenze zu setzen oder zu löschen.
 
 ### Hüpfspiel
 
-**Hüpfspiel** wählst du oben unter **Nach Gehör**. Es nimmt dasselbe Solo. Ein
-Rocker mit E-Gitarre springt von Verstärker zu Verstärker, und jeder richtige Ton ist ein Sprung.
+Ein Rocker mit E-Gitarre springt von Verstärker zu Verstärker, und jeder richtige Ton ist ein Sprung.
 
 - **Anhören:** Ein Glühwürmchen springt das Stück vor. Die Verstärker stehen so hoch wie ihre Töne,
   ein Halbton ist überall gleich hoch.
@@ -700,14 +731,21 @@ Rocker mit E-Gitarre springt von Verstärker zu Verstärker, und jeder richtige 
   höher oder tiefer liegt, und versuchst ihn noch einmal. **Im Takt** stolpert er und läuft weiter. Am Ende
   steht da, welche Töne gefehlt haben, ihre Verstärker sind rot und tragen ein **!**, und es geht von vorn
   los. Soll er lieber zurückpurzeln, stell in den Einstellungen unter **Nach einem falschen Ton** ein, wie
-  weit: ein Sprung, der Anfang des Stücks oder des Solos.
+  weit: ein Sprung, der Anfang des Stücks oder ganz zurück.
 - **Notennamen** schweben über den Verstärkern und sind immer gleich gut lesbar, der nächste ist größer und
   heller. Wiederholt sich ein Ton schnell, steht der Name nur einmal da. Vor großen Tonsprüngen geht die
   Kamera rechtzeitig weiter weg, damit du die nächsten Verstärker siehst.
+- **Nächste Note:** Über dem Rocker schwebt eine runde Tafel mit dem Ton, der als nächster dran ist, in der
+  Farbe seiner Saite. Bei Doppelgriffen stehen die Töne übereinander, die höhere Saite oben. So kannst du den
+  Ton auch lesen, wenn alles schnell vorbeizieht.
 - **Monster:** Es sitzt vor jedem Bending. Spiel den Ton und zieh ihn hoch, dann fliegst du darüber.
   Ein Pfeil wie in der Tabulatur zeigt, wie weit du ziehen musst (1 = ein Ganzton), und füllt sich
   dabei. Beim Antippen hältst du den Ton gedrückt und ziehst nach oben oder unten. Bendings kommen aus der Guitar-Pro-Datei.
-- **Ringe:** Sie hängen bei Hammer-ons, Pull-offs, Slides und großen Tonsprüngen. Du springst
+- **Slides:** Eine Rampe in der Farbe der Saite führt vom ersten Ton hinauf oder hinab auf die Höhe des
+  Zieltons, und der Rocker rutscht darüber. Auf Verstärker und Tafel stehen beide Töne, zum Beispiel
+  **D→E** oder **D→E→D**. Du schlägst nur den ersten an. Steht der Zielton danach auf einem eigenen Verstärker, schlägst du
+  ihn neu an. Slides kommen aus der Guitar-Pro-Datei.
+- **Ringe:** Sie hängen bei Hammer-ons, Pull-offs und großen Tonsprüngen. Du springst
   hindurch, ohne etwas Besonderes zu tun.
 - **Rhythmus:** Der Weg ist eine Zeitachse, gleich lange Zeit ist ein gleich langer Weg. Eine Viertel ist
   also doppelt so lang wie eine Achtel. Dünne Striche zeigen die Zählzeiten, dicke den Anfang eines Takts.
@@ -720,6 +758,8 @@ Rocker mit E-Gitarre springt von Verstärker zu Verstärker, und jeder richtige 
   dem Schlag. Spiel jeden Ton in dem Moment, in dem er landet: mit der Gitarre, mit einem Tipp ins Bild oder
   der Leertaste.
   Das Tempo wählst du daneben.
+- **Kamera:** Im Takt folgt sie dem Tempo. Langsam ist sie nah dran und zeigt wenige Verstärker, schnell geht
+  sie weiter weg und zeigt mehr. Tafel und Kamera schaltest du in den Einstellungen ab.
 
 Es gibt drei Level: **Canyon**, **Vulkan** und **Festival**. Im Wechsel liegt jedes Stück in einer
 anderen Welt; in den Einstellungen legst du eine fest. Kommt ein Gerät mit der 3D-Grafik nicht mit,
@@ -730,7 +770,7 @@ Mit **Stück … bis …** läuft der Rocker einen ganzen Bereich durch und fän
 
 Am Ende steht der Rocker auf der Bühne. Die Pfeile neben **Stück** springen zu einem anderen Stück;
 Proberaum23 merkt sich auf diesem Gerät, wo du warst. Antippen oder Gitarre, eigene Gitarre hören, Begleitung, Stimmung, Länge der Stücke,
-Töne zur Auswahl, Klang und Genauigkeit gelten für **Solo nach Gehör** und das Hüpfspiel gemeinsam.
+Töne zur Auswahl, Klang und Genauigkeit gelten für Gitarrenflug und Hüpfspiel gemeinsam.
 
 ### Song-Analyse
 

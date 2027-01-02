@@ -34,6 +34,7 @@ import { bendMark, chance, clamp, createActor, onBend, type Point } from '../roc
 import { createStands } from '../rockerStands';
 import { grained } from './surfaces';
 import { makeBeats } from '../rockerBeats';
+import { boardRoom, createBoard } from '../rockerBoard';
 import { createNames, createNameSheet } from '../rockerNames';
 import { AMP_DEEP, makeBendArrow, makeRing, makeStage } from '../rockerModels';
 import type { RockerScene } from '../rockerScene';
@@ -236,8 +237,13 @@ export function createRockerSceneHd(
 
   // ---- What stands along the way
 
-  const stands = createStands(game, actor, ampMakerHd(), STEPS, (material, surface) =>
-    grained(material, surface, surface === 'steel' ? 0.0008 : 0.012),
+  const stands = createStands(
+    game,
+    actor,
+    ampMakerHd(),
+    STEPS,
+    (material, surface) => grained(material, surface, surface === 'steel' ? 0.0008 : 0.012),
+    true,
   );
   scene.add(stands.group);
   const beasts = monsters.map((one) => {
@@ -260,6 +266,7 @@ export function createRockerSceneHd(
   const beats = makeBeats(actor.track, STEPS, AMP_DEEP, 1.6);
   scene.add(beats.group);
   const names = createNames(game, actor),
+    overhead = createBoard(game, actor),
     sheet = createNameSheet(),
     shown = new Vector3();
   const spotOf = ({ x, y }: Point): Point => {
@@ -492,6 +499,7 @@ export function createRockerSceneHd(
         passed,
         ((high * Math.max(200, H - cover.top - cover.bottom)) / H) * STEPS,
         ((high * camera.aspect * (1 + front)) / 2) * STEPS,
+        ((high * boardRoom(game, H - cover.top - cover.bottom)) / H) * STEPS,
       );
       zoom = aim.zoom;
       near += ((party ? 0.62 : 0) - near) * Math.min(1, passed * 1.8);
@@ -549,6 +557,7 @@ export function createRockerSceneHd(
           runs: hero.runs && !hero.flies,
           flies: hero.flies,
           floats: hero.floats,
+          slides: hero.slides,
           teeters: hero.teeters && !still,
           falls,
           rocks: party && !hero.flies,
@@ -570,6 +579,17 @@ export function createRockerSceneHd(
           life: 0.55,
           size: 0.13,
         });
+      // Sparks fly from under his knees.
+      if (hero.slides && vx > 0.5 && !still && passed)
+        for (let i = 0; i < 4; i++)
+          spark({ x: hero.x - 2, y: hero.y - 3 }, Math.random() * 0.3, i % 2 ? '#ffb040' : '#ff7a20', {
+            vx: -vx * (0.1 + Math.random() * 0.5),
+            vy: 0.5 + Math.random() * 1.9,
+            vz: Math.random() * 1.6,
+            fall: 6,
+            life: 0.3 + Math.random() * 0.3,
+            size: 0.09,
+          });
       if (party && !still && chance(time * 91) < 0.6)
         spark(
           { x: stageX + 30 + Math.random() * 230, y: end.y - 190 },
@@ -663,7 +683,8 @@ export function createRockerSceneHd(
         ladder.rest(20);
       }
       draw(made);
-      sheet.render(renderer, names(spotOf, W, H, passed), W, H, 1 - dark);
+      const said = names(spotOf, W, H, passed);
+      sheet.render(renderer, [...overhead(spotOf, said, W, H, cover, passed), ...said], W, H, 1 - dark);
       return { busy: true };
     },
     dispose() {

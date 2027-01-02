@@ -47,6 +47,7 @@ import {
 } from './rockerModels';
 import { createStands } from './rockerStands';
 import { makeBeats } from './rockerBeats';
+import { boardRoom, createBoard } from './rockerBoard';
 import { createNames, createNameSheet } from './rockerNames';
 import type { RockerScene } from './rockerScene';
 import type { RockerGame } from './rockerState';
@@ -243,6 +244,7 @@ export function createRockerScene3d(
   const beats = makeBeats(actor.track, STEPS, AMP_DEEP);
   scene.add(beats.group);
   const names = createNames(game, actor),
+    overhead = createBoard(game, actor),
     sheet = createNameSheet(),
     place = new Vector3();
   const spotOf = ({ x, y }: Point): Point => {
@@ -516,6 +518,7 @@ export function createRockerScene3d(
         passed,
         ((high * Math.max(200, H - cover.top - cover.bottom)) / H) * STEPS,
         ((high * camera.aspect * (1 + front)) / 2) * STEPS,
+        ((high * boardRoom(game, H - cover.top - cover.bottom)) / H) * STEPS,
       );
       zoom = aim.zoom;
       const away = far * zoom,
@@ -555,6 +558,7 @@ export function createRockerScene3d(
           runs: hero.runs && !hero.flies,
           flies: hero.flies,
           floats: hero.floats,
+          slides: hero.slides,
           teeters: hero.teeters && !still,
           falls,
           rocks: party && !hero.flies,
@@ -576,6 +580,17 @@ export function createRockerScene3d(
           life: 0.55,
           size: 0.24,
         });
+      // Sparks fly from under his knees.
+      if (hero.slides && vx > 0.5 && !still && passed)
+        for (let i = 0; i < 2; i++)
+          spark({ x: hero.x - 2, y: hero.y - 3 }, Math.random() * 0.3, i % 2 ? '#ffb040' : '#ff7a20', {
+            vx: -vx * (0.1 + Math.random() * 0.5),
+            vy: 0.5 + Math.random() * 1.9,
+            vz: Math.random() * 1.6,
+            fall: 6,
+            life: 0.3 + Math.random() * 0.3,
+            size: 0.13,
+          });
       if (party && !still && chance(time * 91) < 0.25)
         spark(
           { x: stageX + 30 + Math.random() * 230, y: end.y - 190 },
@@ -629,7 +644,8 @@ export function createRockerScene3d(
       drawBehind();
       if (quality === 3) composer.render(passed);
       else renderer.render(scene, camera);
-      sheet.render(renderer, names(spotOf, W, H, passed), W, H, 1 - dark);
+      const said = names(spotOf, W, H, passed);
+      sheet.render(renderer, [...overhead(spotOf, said, W, H, cover, passed), ...said], W, H, 1 - dark);
       quick = actor.busy || sparks.length > 0 || dark > 0 || wanted !== world.name;
       return { busy: quick };
     },

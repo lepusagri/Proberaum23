@@ -58,6 +58,7 @@ export const EAR_DEFAULTS: EarPrefs = {
   autoListen: 3,
   reveal: 2,
   delay: { tap: 0, guitar: 20 },
+  board: true,
 };
 export const MOST_DELAY = 350;
 
@@ -89,6 +90,7 @@ export function loadEarPrefs(): EarPrefs {
       reveal: REVEAL.find((n) => n === raw.reveal) ?? EAR_DEFAULTS.reveal,
       autoListen: AUTO_LISTEN.find((n) => n === raw.autoListen) ?? EAR_DEFAULTS.autoListen,
       delay: { tap: delay('tap'), guitar: delay('guitar') },
+      board: raw.board !== false,
     };
   } catch {
     return EAR_DEFAULTS;
@@ -103,17 +105,18 @@ function store(key: string, value: unknown) {
 }
 export const saveEarPrefs = (prefs: EarPrefs) => store(KEY, prefs);
 
-/** The two games that teach a solo by ear. */
-export type EarGameKind = 'flight' | 'jump';
+/** The games: the note lane, and the two that listen and teach by ear. */
+export type GameKind = 'lane' | 'flight' | 'jump';
 const KIND = 'loopstudio.earGameKind';
-export function loadEarGameKind(): EarGameKind {
+export function loadGameKind(): GameKind {
   try {
-    return JSON.parse(localStorage.getItem(KIND) ?? 'null') === 'jump' ? 'jump' : 'flight';
+    const kind: unknown = JSON.parse(localStorage.getItem(KIND) ?? 'null');
+    return kind === 'jump' || kind === 'lane' ? kind : 'flight';
   } catch {
     return 'flight';
   }
 }
-export const saveEarGameKind = (kind: EarGameKind) => store(KIND, kind);
+export const saveGameKind = (kind: GameKind) => store(KIND, kind);
 
 const PROGRESS = 'loopstudio.earProgress';
 /** Solos whose progress is kept. */
